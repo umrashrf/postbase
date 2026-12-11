@@ -36,7 +36,7 @@ export function setupWebsocket({ server }) {
     });
 
     wss.on('connection', async (ws, { collectionName, parentPath, fullPath }) => {
-        console.log(`WebSocket connected for table: ${collectionName}`);
+        console.log(`WebSocket connected for table: ${collectionName} args: parentPath: ${parentPath}, fullPath: ${fullPath}`);
 
         console.log('Connecting pool...');
         const client = await pool.connect();
