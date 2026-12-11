@@ -113,20 +113,20 @@ export function setupWebsocket({ server }) {
                             if (payload.data.id !== filter.value) return;
                         }
                     }
+                    if (filter.field === 'parent') {
+                        // If data and filters both have a field "parent", we only want data having parent field
+                        // Both of the conditions below will bring all items with parent in them
+                        if (filter.op === '!=' && (filter.value === null || filter.value === undefined)) {
+                            // If user wants all items which DOES contain the field (parent != null)
+                            return;
+                        }
+                        if (!payload.data.hasOwnProperty('parent')) {
+                            return;
+                        }
+                    }
                     if (payload.data.hasOwnProperty(filter.field)) {
                         const payloadChild = payload.data[filter.field];
                         console.log('payload child', payloadChild);
-                        if (filter.field === 'parent') {
-                            // If data and filters both have a field "parent", we don't want that data
-                            // that's because we are filtering based on that data
-                            // may be it depends on the operation?
-                            // if user wants to filter using == or != or in etc.
-                            if (filter.op === '!=' && (filter.value === null || filter.value === undefined)) {
-                                // but what if user wants all items which don't contain the field parent != null
-                            } else {
-                                return;
-                            }
-                        }
                         if (payloadChild instanceof Array) {
                             if (payloadChild.length === 0) {
                                 console.warn(`No values ${filter.field} found`);
