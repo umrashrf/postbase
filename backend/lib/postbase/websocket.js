@@ -106,40 +106,42 @@ export function setupWebsocket({ server }) {
             console.log('payload from postgres', payload);
             console.log('ws.query?.filters', ws.query?.filters);
             // Only send relevant changes for this subcollection parent
-            for (let filter of ws.query?.filters) {
-                if (filter.field === '__id') {
-                    if (payload.data.hasOwnProperty('id') && filter.hasOwnProperty('value')) {
-                        if (payload.data.id !== filter.value) return;
-                    }
-                }
-                if (payload.data.hasOwnProperty(filter.field)) {
-                    const payloadChild = payload.data[filter.field];
-                    console.log('payload child', payloadChild);
-                    if (filter.field === 'parent') {
-                        // If data and filters both have a field "parent", we don't want that data
-                        // that's because we are filtering based on that data
-                        // may be it depends on the operation?
-                        // if user wants to filter using == or != or in etc.
-                        if (filter.op === '!=' && (filter.value === null || filter.value === undefined)) {
-                            // but what if user wants all items which don't contain the field parent != null
-                        } else {
-                            return;
+            if (ws?.query && ws?.query?.filters) {
+                for (let filter of ws.query?.filters) {
+                    if (filter.field === '__id') {
+                        if (payload.data.hasOwnProperty('id') && filter.hasOwnProperty('value')) {
+                            if (payload.data.id !== filter.value) return;
                         }
                     }
-                    if (payloadChild instanceof Array) {
-                        if (payloadChild.length === 0) {
-                            console.warn(`No values ${filter.field} found`);
-                        } else {
-                            if (filter.hasOwnProperty('value') && filter?.value && filter.value.hasOwnProperty('path')) {
-                                // if none of the user given by filter.value.path are in users[] array, abort
-                                if (payloadChild.filter(child => child.path === filter.value.path).length === 0) return;
+                    if (payload.data.hasOwnProperty(filter.field)) {
+                        const payloadChild = payload.data[filter.field];
+                        console.log('payload child', payloadChild);
+                        if (filter.field === 'parent') {
+                            // If data and filters both have a field "parent", we don't want that data
+                            // that's because we are filtering based on that data
+                            // may be it depends on the operation?
+                            // if user wants to filter using == or != or in etc.
+                            if (filter.op === '!=' && (filter.value === null || filter.value === undefined)) {
+                                // but what if user wants all items which don't contain the field parent != null
+                            } else {
+                                return;
                             }
                         }
-                    } else {
-                        if (payloadChild.hasOwnProperty('path') && filter.hasOwnProperty('value') && filter?.value && filter.value.hasOwnProperty('path')) {
-                            if (payloadChild.path !== filter.value.path) return;
-                        } else if (payloadChild.hasOwnProperty('id') && filter.hasOwnProperty('value') && filter.value.hasOwnProperty('id')) {
-                            if (payloadChild.id !== filter.value.id) return;
+                        if (payloadChild instanceof Array) {
+                            if (payloadChild.length === 0) {
+                                console.warn(`No values ${filter.field} found`);
+                            } else {
+                                if (filter.hasOwnProperty('value') && filter?.value && filter.value.hasOwnProperty('path')) {
+                                    // if none of the user given by filter.value.path are in users[] array, abort
+                                    if (payloadChild.filter(child => child.path === filter.value.path).length === 0) return;
+                                }
+                            }
+                        } else {
+                            if (payloadChild.hasOwnProperty('path') && filter.hasOwnProperty('value') && filter?.value && filter.value.hasOwnProperty('path')) {
+                                if (payloadChild.path !== filter.value.path) return;
+                            } else if (payloadChild.hasOwnProperty('id') && filter.hasOwnProperty('value') && filter.value.hasOwnProperty('id')) {
+                                if (payloadChild.id !== filter.value.id) return;
+                            }
                         }
                     }
                 }
