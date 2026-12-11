@@ -554,10 +554,12 @@ class QueryBuilder {
             //console.log('ws.onclose', event);
         };
 
-        // return unsubscribe function
-        return () => {
-            if (ws.readyState === WebSocket.OPEN) ws.close();
-        }
+        // return socket handle for unsubscribe function to close it if needed
+        // return () => {
+        //     if (ws.readyState === WebSocket.OPEN) ws.close();
+        // }
+
+        return ws;
     }
 
     mergeFrom(other) {
