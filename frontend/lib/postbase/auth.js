@@ -74,10 +74,16 @@ export function createAuthClient(
                                 ...doc.data(),
                             };
                             if (!userObj.hasOwnProperty('name')) {
-                                if (currentUser) {
-                                    userObj.name = currentUser?.firstName + ' ' + currentUser?.lastName;
-                                } else if (newUser) {
-                                    userObj.name = newUser?.firstName + ' ' + currentUser?.lastName;
+                                if (currentUser && currentUser.hasOwnProperty('firstName') && currentUser?.firstName) {
+                                    userObj.name = currentUser?.firstName;
+                                    if (currentUser.hasOwnProperty('lastName')) {
+                                        userObj.name += ' ' + currentUser?.lastName;
+                                    }
+                                } else if (newUser && newUser.hasOwnProperty('firstName') && newUser?.firstName) {
+                                    userObj.name = newUser?.firstName;
+                                    if (newUser.hasOwnProperty('lastName') && newUser?.lastName) {
+                                        userObj.name += ' ' + newUser?.lastName;
+                                    }
                                 }
                             }
                             if (!userObj.hasOwnProperty('emailVerified')) {
