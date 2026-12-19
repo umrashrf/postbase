@@ -17,6 +17,9 @@ export function createAuthClient(
     let currentUser = null;
     const subscribers = new Set();
 
+    const timeoutMs = 5_000;
+    let active;
+
     function setDB(dbRef) {
         db = dbRef;
         checkSession();
@@ -34,12 +37,34 @@ export function createAuthClient(
 
     // Poll for session changes (adjust interval as needed)
     async function checkSession() {
+        if (active) {
+            const elapsed = Date.now() - active.startedAt;
+
+            if (elapsed < timeoutMs) return; // Still running within its timeout.
+
+            active.controller.abort(); // Timed out
+        }
+
+        const controller = new AbortController();
+        const request = { controller, startedAt: Date.now() };
+        active = request;
+
         let newUser = null;
         try {
-            const { data } = await betterAuthClient.getSession();
+            const { data, error } = await betterAuthClient.getSession({
+                fetchOptions: {
+                    signal: controller.signal,
+                },
+            });
+            if (error) throw error;
             newUser = data?.user ?? null;
         } catch (err) {
-            console.error("Error checking session:", err);
+            if (!controller.signal.aborted) {
+                console.error("Error checking session:", err);
+            }
+        } finally {
+            // Don't clear a newer request if one has replaced this one.
+            if (active === request) active = undefined;
         }
 
         // if user is not logged in
