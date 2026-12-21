@@ -1,4 +1,4 @@
-import { setDB, getBetterAuthToken } from "../../../../../src/auth";
+import { getBetterAuthToken } from "../../../../../src/auth";
 import { getDB } from "../../../db";
 
 export function getFirestore(app) {
@@ -7,7 +7,6 @@ export function getFirestore(app) {
         baseUrl: app.baseUrl + '/db',
         getAuthToken: getBetterAuthToken,
     });
-    setDB(dbRef); // Need that for auth to listen for user chanced
     return dbRef;
 }
 
