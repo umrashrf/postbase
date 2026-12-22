@@ -28,8 +28,6 @@ beforeAll(async () => {
         getAuthToken: auth.getBetterAuthToken,
     });
 
-    auth.setDB(db);
-
     client = new RtdbClient({
         restUrl: srv.url,
         wsUrl: srv.wsUrl,
